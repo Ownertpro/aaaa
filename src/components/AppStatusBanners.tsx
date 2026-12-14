@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Bell, ShieldAlert, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import type { DepartmentWeather, SimulationScenario } from '../services/weatherService';
+import type { ToastNotice } from '../hooks/useAlertEngine';
 
 interface AppStatusBannersProps {
   staleWarning: string | null;
@@ -13,7 +14,7 @@ interface AppStatusBannersProps {
   onOpenProtocols: () => void;
   onStopSiren: () => void;
   onToggleSiren: () => void;
-  toastNotice: { title: string; body: string } | null;
+  toastNotice: ToastNotice | null;
   onCloseToast: () => void;
   errorMsg: string | null;
   onRetry: () => void;
@@ -37,15 +38,23 @@ export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
 }) => (
   <>
     {staleWarning && (
-      <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/50 bg-amber-950/40 px-4 py-2.5 text-xs text-amber-200 shadow-md">
-        <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex items-center gap-2.5 rounded-xl border border-amber-500/50 bg-amber-950/40 px-4 py-2.5 text-xs text-amber-200 shadow-md"
+      >
+        <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" aria-hidden="true" />
         <span>{staleWarning}</span>
       </div>
     )}
 
     {!isOnline && (
-      <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-950/30 px-4 py-2.5 text-xs text-amber-200">
-        <WifiOff className="h-4 w-4 text-amber-400 shrink-0" />
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-950/30 px-4 py-2.5 text-xs text-amber-200"
+      >
+        <WifiOff className="h-4 w-4 text-amber-400 shrink-0" aria-hidden="true" />
         <span>Sin conexión a internet. Mostrando datos guardados en caché local.</span>
       </div>
     )}
@@ -53,6 +62,7 @@ export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
     {sirenBlocked && (
       <div
         role="status"
+        aria-live="polite"
         className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/50 bg-amber-950/35 px-4 py-2.5 text-xs text-amber-100"
       >
         <div className="flex items-center gap-2.5">
@@ -74,6 +84,8 @@ export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
     {(extremeMonitoredDepts.length > 0 || sirenPlaying) && (
       <div
         role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
         className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-rose-500/50 bg-rose-950/35 px-4 py-3.5"
       >
         <div className="flex items-start gap-3">
@@ -124,18 +136,24 @@ export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
     )}
 
     {toastNotice && (
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-cyan-500/40 bg-[#0B1524] px-4 py-2.5 text-xs">
+      <div
+        role={toastNotice.severity === 'extremo' ? 'alert' : 'status'}
+        aria-live={toastNotice.severity === 'extremo' ? 'assertive' : 'polite'}
+        aria-atomic="true"
+        className="flex items-center justify-between gap-4 rounded-xl border border-cyan-500/40 bg-[#0B1524] px-4 py-2.5 text-xs"
+      >
         <div className="flex items-center gap-2.5">
-          <Bell className="h-4 w-4 text-cyan-400 shrink-0" />
+          <Bell className="h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
           <div>
             <span className="font-semibold text-slate-100">{toastNotice.title}</span>
-            <span className="mx-2 text-slate-600">·</span>
+            <span className="mx-2 text-slate-600" aria-hidden="true">·</span>
             <span className="text-slate-300">{toastNotice.body}</span>
           </div>
         </div>
         <button
           type="button"
           onClick={onCloseToast}
+          aria-label="Cerrar aviso en pantalla"
           className="min-h-[36px] px-2 text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer"
         >
           Cerrar
@@ -144,7 +162,11 @@ export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
     )}
 
     {errorMsg && (
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/40 bg-rose-950/25 p-4 text-sm text-rose-200">
+      <div
+        role="alert"
+        aria-live="assertive"
+        className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/40 bg-rose-950/25 p-4 text-sm text-rose-200"
+      >
         <span>{errorMsg}</span>
         <button
           type="button"

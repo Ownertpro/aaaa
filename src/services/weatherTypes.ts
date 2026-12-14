@@ -121,6 +121,7 @@ export interface UserAlertPreferences {
   aqiThreshold: number;
   alertElectrocution: boolean;
   alertTornado: boolean;
+  alertWind: boolean;
   alertFlood: boolean;
   alertHeat: boolean;
   alertUv: boolean;

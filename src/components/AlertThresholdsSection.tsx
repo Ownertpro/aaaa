@@ -13,6 +13,7 @@ export const AlertThresholdsSection: React.FC<AlertThresholdsSectionProps> = ({
   const toggles = [
     { key: 'alertElectrocution' as const, label: 'Riesgo estimado de electrocución' },
     { key: 'alertTornado' as const, label: 'Riesgo estimado de tornado / ciclón' },
+    { key: 'alertWind' as const, label: 'Ráfagas fuertes de viento' },
     { key: 'alertFlood' as const, label: 'Raudales e inundación' },
     { key: 'alertHeat' as const, label: 'Ola de calor / golpe de calor' },
     { key: 'alertUv' as const, label: 'Radiación solar UV alta' },

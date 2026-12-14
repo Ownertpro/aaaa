@@ -137,6 +137,9 @@ export const AlarmDispatchModal: React.FC<AlarmDispatchModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="alarm-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs overflow-y-auto"
     >
       <div className="relative w-full max-w-xl rounded-2xl border border-rose-500/40 bg-[#0B111C] p-5 sm:p-6 shadow-2xl space-y-4 my-8">

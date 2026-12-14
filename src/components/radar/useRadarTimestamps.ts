@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { RainViewerData } from '../../services/weatherService';
 import type { SatelliteProduct, TimelineMode } from './radarTypes';
 
@@ -11,8 +11,6 @@ export function useRadarTimestamps(params: {
   isFuturePlaying: boolean;
   radarData: RainViewerData | null;
   onForecastHourChange: (offset: number) => void;
-  setTimelineMode: (mode: TimelineMode) => void;
-  setIsPlaying: (playing: boolean) => void;
 }) {
   const {
     satelliteProduct,
@@ -23,20 +21,33 @@ export function useRadarTimestamps(params: {
     isFuturePlaying,
     radarData,
     onForecastHourChange,
-    setTimelineMode,
-    setIsPlaying,
   } = params;
 
   const [satTimestampLabel, setSatTimestampLabel] = useState<string | null>(null);
   const [satCacheBucket, setSatCacheBucket] = useState<number>(() => Math.floor(Date.now() / 300000));
-  const [frameIndex, setFrameIndex] = useState<number>(0);
+  const [frameSelection, setFrameSelection] = useState<{
+    source: RainViewerData | null;
+    index: number;
+  }>({ source: null, index: 0 });
 
-  useEffect(() => {
-    if (forecastHourOffset > 0) {
-      setTimelineMode('futuro_12h');
-      setIsPlaying(false);
-    }
-  }, [forecastHourOffset, setTimelineMode, setIsPlaying]);
+  const defaultFrameIndex = useMemo(() => {
+    if (!radarData || radarData.frames.length === 0) return 0;
+    return radarData.frames.reduce((acc, f, idx) => (!f.isForecast ? idx : acc), 0);
+  }, [radarData]);
+
+  const frameIndex =
+    frameSelection.source === radarData ? frameSelection.index : defaultFrameIndex;
+
+  const setFrameIndex = useCallback(
+    (updater: number | ((prev: number) => number)) => {
+      setFrameSelection((prev) => {
+        const base = prev.source === radarData ? prev.index : defaultFrameIndex;
+        const nextIndex = typeof updater === 'function' ? updater(base) : updater;
+        return { source: radarData, index: nextIndex };
+      });
+    },
+    [radarData, defaultFrameIndex]
+  );
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -78,12 +89,6 @@ export function useRadarTimestamps(params: {
   }, [satelliteProduct, satCacheBucket]);
 
   useEffect(() => {
-    if (!radarData || radarData.frames.length === 0) return;
-    const lastPastIdx = radarData.frames.reduce((acc, f, idx) => (!f.isForecast ? idx : acc), 0);
-    setFrameIndex(lastPastIdx);
-  }, [radarData]);
-
-  useEffect(() => {
     if (timelineMode !== 'en_vivo' || !showRadarOverlay || !isPlaying || !radarData || radarData.frames.length <= 1) {
       return;
     }
@@ -91,7 +96,7 @@ export function useRadarTimestamps(params: {
       if (!document.hidden) setFrameIndex((prev) => (prev + 1) % radarData.frames.length);
     }, 900);
     return () => clearInterval(timer);
-  }, [timelineMode, showRadarOverlay, isPlaying, radarData]);
+  }, [timelineMode, showRadarOverlay, isPlaying, radarData, setFrameIndex]);
 
   useEffect(() => {
     if (timelineMode !== 'futuro_12h' || !isFuturePlaying) return;

@@ -1,13 +1,22 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function isElementVisible(el: HTMLElement): boolean {
+  return el.getClientRects().length > 0;
+}
 
 export function useFocusTrap(
   isOpen: boolean,
   containerRef: RefObject<HTMLElement | null>,
   onClose: () => void
 ) {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -18,7 +27,7 @@ export function useFocusTrap(
     if (container) {
       const focusables = Array.from(
         container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      ).filter((el) => isElementVisible(el) || el === document.activeElement);
       if (focusables.length > 0) {
         focusables[0].focus();
       } else {
@@ -29,14 +38,14 @@ export function useFocusTrap(
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab' || !containerRef.current) return;
 
       const focusables = Array.from(
         containerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-      ).filter((el) => el.offsetParent !== null);
+      ).filter((el) => isElementVisible(el));
       if (focusables.length === 0) {
         e.preventDefault();
         return;
@@ -46,11 +55,17 @@ export function useFocusTrap(
       const last = focusables[focusables.length - 1];
 
       if (e.shiftKey) {
-        if (document.activeElement === first || !containerRef.current.contains(document.activeElement)) {
+        if (
+          document.activeElement === first ||
+          !containerRef.current.contains(document.activeElement)
+        ) {
           e.preventDefault();
           last.focus();
         }
-      } else if (document.activeElement === last || !containerRef.current.contains(document.activeElement)) {
+      } else if (
+        document.activeElement === last ||
+        !containerRef.current.contains(document.activeElement)
+      ) {
         e.preventDefault();
         first.focus();
       }
@@ -63,5 +78,5 @@ export function useFocusTrap(
         previouslyFocused.focus();
       }
     };
-  }, [isOpen, containerRef, onClose]);
+  }, [isOpen, containerRef]);
 }

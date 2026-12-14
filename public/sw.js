@@ -7,6 +7,15 @@ const CORE_ASSETS = [
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png',
+  '/fonts/fonts.css',
+  '/fonts/dm-sans-italic-latin-ext-1.woff2',
+  '/fonts/dm-sans-italic-latin-2.woff2',
+  '/fonts/dm-sans-normal-latin-ext-3.woff2',
+  '/fonts/dm-sans-normal-latin-4.woff2',
+  '/fonts/jetbrains-mono-normal-latin-ext-5.woff2',
+  '/fonts/jetbrains-mono-normal-latin-6.woff2',
+  '/fonts/plus-jakarta-sans-normal-latin-ext-7.woff2',
+  '/fonts/plus-jakarta-sans-normal-latin-8.woff2',
 ];
 
 self.addEventListener('install', (event) => {
@@ -120,54 +129,39 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-self.addEventListener('push', (event) => {
-  let payload = {
-    title: 'AlertaPy · Aviso Meteorológico',
-    body: 'Nueva actualización de condiciones meteorológicas en Paraguay.',
-    tag: 'alertapy-push',
-  };
-  if (event.data) {
-    try {
-      const parsed = event.data.json();
-      payload = {
-        title: typeof parsed.title === 'string' ? parsed.title : payload.title,
-        body: typeof parsed.body === 'string' ? parsed.body : payload.body,
-        tag: typeof parsed.tag === 'string' ? parsed.tag : payload.tag,
-      };
-    } catch {
-      const text = event.data.text();
-      if (text) payload.body = text;
-    }
-  }
-  event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
-      tag: payload.tag,
-    })
-  );
-});
-
-self.addEventListener('periodicsync', (event) => {
-  if (event.tag === 'alertapy-weather-refresh') {
-    event.waitUntil(
-      fetch('https://api.rainviewer.com/public/weather-maps.json').catch(() => {})
-    );
-  }
-});
+/*
+ * Sin backend ni servidor VAPID: AlertaPy opera en modo solo cliente.
+ * Los avisos del sistema se emiten directamente desde la app abierta mediante
+ * ServiceWorkerRegistration.showNotification() / Notification API, por lo que
+ * no se registra un listener `push` remoto sin servidor.
+ */
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const deptId =
+    event.notification &&
+    event.notification.data &&
+    typeof event.notification.data.departmentId === 'string'
+      ? event.notification.data.departmentId
+      : '';
+  const targetUrl = deptId ? `/?dept=${encodeURIComponent(deptId)}` : '/';
+
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clients) => {
       if (clients.length > 0) {
         const client = clients[0];
-        if ('focus' in client) return client.focus();
+        if ('focus' in client) {
+          await client.focus();
+        }
+        if (deptId && typeof client.postMessage === 'function') {
+          client.postMessage({ type: 'SELECT_DEPARTMENT', departmentId: deptId });
+        }
+        return client;
       }
       if (self.clients.openWindow) {
-        return self.clients.openWindow('/');
+        return self.clients.openWindow(targetUrl);
       }
+      return undefined;
     })
   );
 });

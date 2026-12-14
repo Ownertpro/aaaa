@@ -49,31 +49,50 @@ export const ParaguayRadarMap: React.FC<ParaguayRadarMapProps> = ({
   const [currentZoom, setCurrentZoom] = useState<number>(6);
 
   const departmentsRef = useRef(departments);
-  departmentsRef.current = departments;
   const satelliteProductRef = useRef(satelliteProduct);
-  satelliteProductRef.current = satelliteProduct;
   const metricFocusRef = useRef(metricFocus);
-  metricFocusRef.current = metricFocus;
   const showRadarOverlayRef = useRef(showRadarOverlay);
-  showRadarOverlayRef.current = showRadarOverlay;
   const showWindOverlayRef = useRef(showWindOverlay);
-  showWindOverlayRef.current = showWindOverlay;
   const rainThresholdRef = useRef(rainThreshold);
-  rainThresholdRef.current = rainThreshold;
   const windThresholdRef = useRef(windThreshold);
-  windThresholdRef.current = windThreshold;
   const heatThresholdRef = useRef(heatThreshold);
-  heatThresholdRef.current = heatThreshold;
   const uvThresholdRef = useRef(uvThreshold);
-  uvThresholdRef.current = uvThreshold;
   const aqiThresholdRef = useRef(aqiThreshold);
-  aqiThresholdRef.current = aqiThreshold;
   const forecastHourOffsetRef = useRef(forecastHourOffset);
-  forecastHourOffsetRef.current = forecastHourOffset;
   const onInspectPointRef = useRef(onInspectPoint);
-  onInspectPointRef.current = onInspectPoint;
   const onSelectDeptRef = useRef(onSelectDept);
-  onSelectDeptRef.current = onSelectDept;
+
+  useEffect(() => {
+    departmentsRef.current = departments;
+    satelliteProductRef.current = satelliteProduct;
+    metricFocusRef.current = metricFocus;
+    showRadarOverlayRef.current = showRadarOverlay;
+    showWindOverlayRef.current = showWindOverlay;
+    rainThresholdRef.current = rainThreshold;
+    windThresholdRef.current = windThreshold;
+    heatThresholdRef.current = heatThreshold;
+    uvThresholdRef.current = uvThreshold;
+    aqiThresholdRef.current = aqiThreshold;
+    forecastHourOffsetRef.current = forecastHourOffset;
+    onInspectPointRef.current = onInspectPoint;
+    onSelectDeptRef.current = onSelectDept;
+  }, [
+    departments,
+    satelliteProduct,
+    metricFocus,
+    showRadarOverlay,
+    showWindOverlay,
+    rainThreshold,
+    windThreshold,
+    heatThreshold,
+    uvThreshold,
+    aqiThreshold,
+    forecastHourOffset,
+    onInspectPoint,
+    onSelectDept,
+  ]);
+
+  const effectiveTimelineMode: TimelineMode = forecastHourOffset > 0 ? 'futuro_12h' : timelineMode;
 
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
@@ -82,14 +101,12 @@ export const ParaguayRadarMap: React.FC<ParaguayRadarMapProps> = ({
   const { satTimestampLabel, satCacheBucket, frameIndex, setFrameIndex } = useRadarTimestamps({
     satelliteProduct,
     forecastHourOffset,
-    timelineMode,
+    timelineMode: effectiveTimelineMode,
     showRadarOverlay,
     isPlaying,
     isFuturePlaying,
     radarData,
     onForecastHourChange,
-    setTimelineMode,
-    setIsPlaying,
   });
 
   const {
@@ -104,7 +121,7 @@ export const ParaguayRadarMap: React.FC<ParaguayRadarMapProps> = ({
     satelliteProduct,
     satCacheBucket,
     forecastHourOffset,
-    timelineMode,
+    timelineMode: effectiveTimelineMode,
     showRadarOverlay,
     radarData,
     frameIndex,
@@ -314,7 +331,7 @@ export const ParaguayRadarMap: React.FC<ParaguayRadarMapProps> = ({
         selectedDeptObj={selectedDeptObj}
         forecastHourOffset={forecastHourOffset}
         futureHourLabel={futureHourLabel}
-        timelineMode={timelineMode}
+        timelineMode={effectiveTimelineMode}
         onSelectLiveMode={() => {
           setTimelineMode('en_vivo');
           setIsFuturePlaying(false);

@@ -24,6 +24,9 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="install-guide-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
     >
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0B111C] p-6 space-y-4">

@@ -1,5 +1,6 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Radar, SlidersHorizontal, Zap } from 'lucide-react';
+import { PARAGUAY_DEPARTMENTS } from './data/paraguayRegions';
 import type { SimulationScenario } from './services/weatherService';
 import { SEVERITY_RANK } from './lib/severity';
 import { sirenAudio } from './services/sirenAudio';
@@ -24,7 +25,10 @@ const ParaguayRadarMap = lazy(() => import('./components/ParaguayRadarMap'));
 
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('radar');
-  const [selectedDeptId, setSelectedDeptId] = useState<string>('asuncion');
+  const [selectedDeptId, setSelectedDeptId] = useState<string>(() => {
+    const param = new URLSearchParams(window.location.search).get('dept');
+    return param && PARAGUAY_DEPARTMENTS.some((d) => d.id === param) ? param : 'asuncion';
+  });
   const [forecastHourOffset, setForecastHourOffset] = useState<number>(0);
   const [isAlarmModalOpen, setIsAlarmModalOpen] = useState<boolean>(false);
   const [alarmTargetDeptId, setAlarmTargetDeptId] = useState<string>('all');
@@ -85,6 +89,27 @@ export function App() {
     },
     [clearCustomPoint]
   );
+
+  useEffect(() => {
+    const applyDeptFromNotification = (deptId: unknown) => {
+      if (typeof deptId !== 'string') return;
+      if (!PARAGUAY_DEPARTMENTS.some((d) => d.id === deptId)) return;
+      handleSelectDepartment(deptId);
+      setActiveTab('radar');
+    };
+    const onSwMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'SELECT_DEPARTMENT') applyDeptFromNotification(event.data.departmentId);
+    };
+    const onCustomSelect = (event: Event) => {
+      applyDeptFromNotification((event as CustomEvent<{ departmentId?: string }>).detail?.departmentId);
+    };
+    navigator.serviceWorker?.addEventListener('message', onSwMessage);
+    window.addEventListener('alertapy:select-department', onCustomSelect);
+    return () => {
+      navigator.serviceWorker?.removeEventListener('message', onSwMessage);
+      window.removeEventListener('alertapy:select-department', onCustomSelect);
+    };
+  }, [handleSelectDepartment]);
 
   const handleInspectPoint = useCallback(
     async (lat: number, lon: number) => {

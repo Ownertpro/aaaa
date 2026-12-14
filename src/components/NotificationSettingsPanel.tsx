@@ -105,9 +105,14 @@ export const NotificationSettingsPanel: React.FC<NotificationSettingsPanelProps>
               <button
                 type="button"
                 onClick={onRequestPush}
+                aria-pressed={pushPermission === 'granted' ? prefs.pushEnabled : undefined}
                 className="min-h-[40px] rounded-lg bg-cyan-600 px-4 py-2 text-xs font-semibold text-white hover:bg-cyan-500 transition-colors cursor-pointer"
               >
-                {pushPermission === 'granted' ? 'Permiso Activo' : 'Activar Avisos'}
+                {pushPermission === 'granted'
+                  ? prefs.pushEnabled
+                    ? 'Avisos Activos'
+                    : 'Avisos Pausados'
+                  : 'Activar Avisos'}
               </button>
               <button
                 type="button"
@@ -210,6 +215,7 @@ export const NotificationSettingsPanel: React.FC<NotificationSettingsPanelProps>
                 <button
                   key={dept.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => toggleDept(dept.id)}
                   className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                     active

@@ -254,7 +254,7 @@ export const WorkspaceRibbon: React.FC<WorkspaceRibbonProps> = ({
             const val = e.target.value;
             onTriggerSimulation(val === 'live' ? null : (val as SimulationScenario));
           }}
-          className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus:outline-none ${
+          className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
             simulation
               ? 'border-rose-500/60 bg-rose-950/50 text-rose-200'
               : 'border-slate-800 bg-[#0B111C] text-slate-200 hover:border-slate-700'

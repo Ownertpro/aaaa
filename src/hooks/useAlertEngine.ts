@@ -17,9 +17,21 @@ import {
   sendBrowserPushNotification,
   type AlertLogItem,
 } from '../services/pushService';
+import {
+  evaluateAlertDispatch,
+  loadPersistedAlertTracks,
+  savePersistedAlertTracks,
+  type AlertTrackMap,
+} from '../services/alertDispatchState';
 
 const ALERT_LOG_KEY = 'alertapy_alert_log_v1';
 const MAX_LOG_ENTRIES = 50;
+
+export interface ToastNotice {
+  title: string;
+  body: string;
+  severity?: HazardSeverity;
+}
 
 function loadCachedAlertLog(): AlertLogItem[] {
   try {
@@ -48,9 +60,10 @@ export function useAlertEngine(
     getNotificationPermissionState()
   );
   const [alertLog, setAlertLog] = useState<AlertLogItem[]>(loadCachedAlertLog);
-  const [toastNotice, setToastNotice] = useState<{ title: string; body: string } | null>(null);
+  const [toastNotice, setToastNotice] = useState<ToastNotice | null>(null);
 
-  const lastDispatchedKeysRef = useRef<Record<string, number>>({});
+  const liveTracksRef = useRef<AlertTrackMap>(loadPersistedAlertTracks());
+  const simTracksRef = useRef<AlertTrackMap>({});
   const lastManualSirenAtRef = useRef<number>(0);
 
   useEffect(() => {
@@ -96,16 +109,31 @@ export function useAlertEngine(
 
     const now = Date.now();
     const cooldownMs = simulation ? 3000 : 10 * 60 * 1000;
+    const isSimMode = Boolean(simulation);
+    const tracks = isSimMode ? simTracksRef.current : liveTracksRef.current;
+    let tracksChanged = false;
 
     liveOrSimDepartments.forEach((deptWeather) => {
+      const deptId = deptWeather.department.id;
       const msg = buildPersonalizedAlertMessage(deptWeather, prefs);
-      if (!msg) return;
+      const decision = evaluateAlertDispatch({
+        severity: msg ? deptWeather.overallSeverity : 'normal',
+        hazardTypes: msg ? msg.matchedHazardTypes : [],
+        prevTrack: tracks[deptId],
+        now,
+        cooldownMs,
+      });
 
-      const key = `${deptWeather.department.id}_${deptWeather.overallSeverity}_${simulation ?? 'live'}`;
-      const prevTime = lastDispatchedKeysRef.current[key] ?? 0;
-      if (now - prevTime < cooldownMs) return;
+      if (decision.nextTrack) {
+        tracks[deptId] = decision.nextTrack;
+        tracksChanged = true;
+      } else if (tracks[deptId]) {
+        delete tracks[deptId];
+        tracksChanged = true;
+      }
 
-      lastDispatchedKeysRef.current[key] = now;
+      if (!msg || !decision.shouldDispatch) return;
+
       const timeLabel = new Date().toLocaleTimeString('es-PY', {
         hour: '2-digit',
         minute: '2-digit',
@@ -113,38 +141,69 @@ export function useAlertEngine(
         timeZone: 'America/Asuncion',
       });
 
-      sendBrowserPushNotification(msg.title, msg.body, `alertapy-${deptWeather.department.id}`).then(
-        (sent) => {
-          setAlertLog((prev) =>
-            [
-              {
-                id: `${key}-${now}`,
-                timestamp: timeLabel,
-                departmentId: deptWeather.department.id,
-                departmentName: deptWeather.department.name,
-                severity: deptWeather.overallSeverity,
-                title: msg.title,
-                body: msg.body,
-                hazards: msg.matchedHazards,
-                pushDispatched: sent,
-                sirenTriggered: msg.shouldSiren,
-              },
-              ...prev,
-            ].slice(0, MAX_LOG_ENTRIES)
-          );
-        }
-      );
+      const canNotifySystem = prefs.pushEnabled && pushPermission === 'granted';
+      const allowAutoSiren =
+        !isSimMode &&
+        !deptWeather.isSimulated &&
+        msg.shouldSiren &&
+        prefs.sirenEnabled &&
+        prefs.autoSirenOnExtreme;
 
-      setToastNotice({ title: msg.title, body: msg.body });
+      const dispatchNotification = canNotifySystem
+        ? sendBrowserPushNotification(msg.title, msg.body, `alertapy-${deptId}`, deptId)
+        : Promise.resolve(false);
 
-      if (msg.shouldSiren && Date.now() - lastManualSirenAtRef.current > 1500) {
+      dispatchNotification.then((sent) => {
+        setAlertLog((prev) =>
+          [
+            {
+              id: `${deptId}-${deptWeather.overallSeverity}-${now}`,
+              timestamp: timeLabel,
+              departmentId: deptId,
+              departmentName: deptWeather.department.name,
+              severity: deptWeather.overallSeverity,
+              title: msg.title,
+              body: msg.body,
+              hazards: msg.matchedHazards,
+              pushDispatched: sent,
+              sirenTriggered: allowAutoSiren,
+            },
+            ...prev,
+          ].slice(0, MAX_LOG_ENTRIES)
+        );
+      });
+
+      setToastNotice({
+        title: msg.title,
+        body: msg.body,
+        severity: deptWeather.overallSeverity,
+      });
+
+      if (allowAutoSiren && Date.now() - lastManualSirenAtRef.current > 1500) {
         sirenAudio.start(prefs.sirenTone, prefs.sirenVolume, 20000);
       }
     });
-  }, [liveOrSimDepartments, prefs, simulation]);
+
+    if (tracksChanged && !isSimMode) {
+      savePersistedAlertTracks(tracks);
+    }
+  }, [liveOrSimDepartments, prefs, simulation, pushPermission]);
 
   const handleRequestPush = useCallback(async () => {
     await sirenAudio.unlockAudio();
+    if (pushPermission === 'granted') {
+      const nextEnabled = !prefs.pushEnabled;
+      updatePrefs({ ...prefs, pushEnabled: nextEnabled });
+      setToastNotice({
+        title: nextEnabled ? 'Avisos en Pantalla Activados' : 'Avisos en Pantalla Pausados',
+        body: nextEnabled
+          ? 'Tu dispositivo volverá a emitir notificaciones del sistema cuando la gravedad suba.'
+          : 'Se pausaron las notificaciones del sistema; el monitoreo en pantalla continúa activo.',
+        severity: 'normal',
+      });
+      return;
+    }
+
     const res = await requestPushPermission();
     setPushPermission(res);
     if (res === 'granted') {
@@ -152,27 +211,33 @@ export function useAlertEngine(
       await sendBrowserPushNotification(
         'AlertaPy · Avisos en Pantalla Activados',
         'Recibirás avisos en pantalla con la app abierta para tormentas, raudales, ráfagas fuertes y riesgos estimados de tornado y electrocución.',
-        'alertapy-welcome'
+        'alertapy-welcome',
+        selectedDeptId
       );
       setToastNotice({
         title: 'Avisos en Pantalla Activados',
         body: 'Tu dispositivo recibirá avisos mientras la aplicación esté abierta para los departamentos seleccionados.',
+        severity: 'normal',
       });
     }
-  }, [prefs, updatePrefs]);
+  }, [prefs, pushPermission, selectedDeptId, updatePrefs]);
 
   const handleSendTestPush = useCallback(async () => {
     await sirenAudio.unlockAudio();
     const target =
       departments.find((d) => d.department.id === selectedDeptId) ?? departments[0];
+    const deptId = target?.department.id ?? 'asuncion';
     const deptName = target ? target.department.name : 'Asunción';
     const title = `[PRUEBA] AlertaPy · ${deptName}`;
     const body =
       'Ráfagas de 82 km/h y riesgo estimado alto de electrocución por cables caídos en raudales. Aléjese de postes y agua acumulada (ANDE 160).';
-    const sent = await sendBrowserPushNotification(title, body, 'alertapy-test');
+    const sent = prefs.pushEnabled
+      ? await sendBrowserPushNotification(title, body, 'alertapy-test', deptId)
+      : false;
     setToastNotice({
-      title: sent ? 'Aviso enviado al sistema' : 'Aviso en pantalla (sin permiso del navegador)',
+      title: sent ? 'Aviso enviado al sistema' : 'Aviso en pantalla (notificaciones desactivadas o sin permiso)',
       body,
+      severity: 'peligro',
     });
     setAlertLog((prev) =>
       [
@@ -184,7 +249,7 @@ export function useAlertEngine(
             second: '2-digit',
             timeZone: 'America/Asuncion',
           }),
-          departmentId: target?.department.id ?? 'asuncion',
+          departmentId: deptId,
           departmentName: deptName,
           severity: 'peligro' as HazardSeverity,
           title,
@@ -196,7 +261,7 @@ export function useAlertEngine(
         ...prev,
       ].slice(0, MAX_LOG_ENTRIES)
     );
-  }, [departments, selectedDeptId]);
+  }, [departments, prefs.pushEnabled, selectedDeptId]);
 
   const handleDispatchAlarm = useCallback(
     async (params: {
@@ -210,15 +275,17 @@ export function useAlertEngine(
     }): Promise<boolean> => {
       await sirenAudio.unlockAudio();
       let sent = false;
-      if (pushPermission === 'granted') {
+      if (prefs.pushEnabled && pushPermission === 'granted') {
         sent = await sendBrowserPushNotification(
           params.title,
           params.body,
-          `alarm-dispatch-${Date.now()}`
+          `alarm-dispatch-${Date.now()}`,
+          params.targetId !== 'all' ? params.targetId : undefined
         );
       }
 
-      if (params.soundSiren && prefs.sirenEnabled) {
+      const sirenWillSound = params.soundSiren && prefs.sirenEnabled;
+      if (sirenWillSound) {
         lastManualSirenAtRef.current = Date.now();
         sirenAudio.start(prefs.sirenTone, prefs.sirenVolume, 25000);
       }
@@ -238,17 +305,18 @@ export function useAlertEngine(
         body: params.body,
         hazards: [params.hazardType],
         pushDispatched: sent,
-        sirenTriggered: params.soundSiren,
+        sirenTriggered: sirenWillSound,
       };
 
       setAlertLog((prev) => [logItem, ...prev].slice(0, MAX_LOG_ENTRIES));
       setToastNotice({
         title: `Alarma Probada: ${params.title}`,
-        body: `Registrada en este dispositivo para ${params.targetName} con severidad ${params.severity.toUpperCase()}${params.soundSiren ? ' y sirena activa' : ''}.`,
+        body: `Registrada en este dispositivo para ${params.targetName} con severidad ${params.severity.toUpperCase()}${sirenWillSound ? ' y sirena activa' : ''}.`,
+        severity: params.severity,
       });
       return true;
     },
-    [prefs.sirenEnabled, prefs.sirenTone, prefs.sirenVolume, pushPermission]
+    [prefs.pushEnabled, prefs.sirenEnabled, prefs.sirenTone, prefs.sirenVolume, pushPermission]
   );
 
   const handleToggleSiren = useCallback(async () => {
@@ -260,10 +328,8 @@ export function useAlertEngine(
     }
   }, [sirenPlaying, prefs.sirenTone, prefs.sirenVolume]);
 
-  const resetSimCooldowns = useCallback((scenario: SimulationScenario) => {
-    Object.keys(lastDispatchedKeysRef.current).forEach((k) => {
-      if (k.includes(scenario)) delete lastDispatchedKeysRef.current[k];
-    });
+  const resetSimCooldowns = useCallback((_scenario: SimulationScenario) => {
+    simTracksRef.current = {};
   }, []);
 
   return {

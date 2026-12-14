@@ -48,14 +48,27 @@ export const SirenAndAlertsHistoryPanel: React.FC<SirenAndAlertsHistoryPanelProp
 
         <div className="space-y-3 pt-1">
           <label className="flex items-center justify-between gap-3 text-sm text-slate-200 cursor-pointer">
+            <span>Habilitar sirena sonora de emergencia</span>
+            <input
+              type="checkbox"
+              checked={prefs.sirenEnabled}
+              onChange={(e) =>
+                onUpdatePrefs({ ...prefs, sirenEnabled: e.target.checked })
+              }
+              className="h-4 w-4 accent-rose-500 cursor-pointer"
+            />
+          </label>
+
+          <label className="flex items-center justify-between gap-3 text-sm text-slate-200 cursor-pointer">
             <span>Disparar sirena automáticamente en Nivel Extremo</span>
             <input
               type="checkbox"
               checked={prefs.autoSirenOnExtreme}
+              disabled={!prefs.sirenEnabled}
               onChange={(e) =>
                 onUpdatePrefs({ ...prefs, autoSirenOnExtreme: e.target.checked })
               }
-              className="h-4 w-4 accent-rose-500 cursor-pointer"
+              className="h-4 w-4 accent-rose-500 cursor-pointer disabled:opacity-50"
             />
           </label>
 
@@ -82,6 +95,7 @@ export const SirenAndAlertsHistoryPanel: React.FC<SirenAndAlertsHistoryPanelProp
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={prefs.sirenTone === opt.id}
                   onClick={() => onUpdatePrefs({ ...prefs, sirenTone: opt.id })}
                   className={`rounded-lg border p-3 text-left transition-colors cursor-pointer ${
                     prefs.sirenTone === opt.id

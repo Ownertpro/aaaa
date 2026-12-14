@@ -54,6 +54,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
         <div className="flex items-center gap-0.5 rounded-lg border border-slate-700 bg-[#070B12] p-0.5 shrink-0">
           <button
             type="button"
+            aria-pressed={satelliteProduct === 'infrared'}
             onClick={() => onSelectProduct('infrared')}
             className={`min-h-[34px] flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
               satelliteProduct === 'infrared'
@@ -66,6 +67,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
           </button>
           <button
             type="button"
+            aria-pressed={satelliteProduct === 'infrared_color'}
             onClick={() => onSelectProduct('infrared_color')}
             className={`min-h-[34px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
               satelliteProduct === 'infrared_color'
@@ -77,6 +79,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
           </button>
           <button
             type="button"
+            aria-pressed={satelliteProduct === 'geocolor'}
             onClick={() => onSelectProduct('geocolor')}
             className={`min-h-[34px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
               satelliteProduct === 'geocolor'
@@ -90,6 +93,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
 
         <button
           type="button"
+          aria-pressed={showRadarOverlay}
           onClick={onToggleRadar}
           className={`min-h-[36px] flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             showRadarOverlay
@@ -103,6 +107,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
 
         <button
           type="button"
+          aria-pressed={showWindOverlay}
           onClick={onToggleWind}
           className={`min-h-[36px] flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             showWindOverlay
@@ -128,6 +133,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
               <button
                 key={item.id}
                 type="button"
+                aria-pressed={metricFocus === item.id}
                 onClick={() => onSelectFocus(item.id)}
                 className={`min-h-[32px] flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   metricFocus === item.id
@@ -151,7 +157,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
             onChange={(e) => {
               if (e.target.value) onJumpToDept(e.target.value);
             }}
-            className="min-h-[36px] max-w-[148px] rounded-lg border border-slate-700 bg-[#070B12] px-2 py-1 text-xs text-slate-200 hover:border-slate-600 focus:outline-none cursor-pointer"
+            className="min-h-[36px] max-w-[148px] rounded-lg border border-slate-700 bg-[#070B12] px-2 py-1 text-xs text-slate-200 hover:border-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer"
           >
             {customPoint && <option value="">Punto GPS</option>}
             {departments.map((d) => (

@@ -9,6 +9,7 @@ export const DEFAULT_PREFERENCES: UserAlertPreferences = {
   aqiThreshold: 120,
   alertElectrocution: true,
   alertTornado: true,
+  alertWind: true,
   alertFlood: true,
   alertHeat: true,
   alertUv: true,

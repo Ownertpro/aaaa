@@ -34,6 +34,9 @@ export const RiskAuditModal: React.FC<RiskAuditModalProps> = ({ isOpen, onClose 
       role="dialog"
       aria-modal="true"
       aria-labelledby="audit-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs overflow-y-auto"
     >
       <div className="relative w-full max-w-3xl rounded-2xl border border-cyan-500/40 bg-[#0B111C] p-5 sm:p-7 shadow-2xl space-y-6 my-8 max-h-[90vh] overflow-y-auto">

@@ -1,46 +1,56 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_PREFERENCES, type UserAlertPreferences } from '../services/weatherService';
+import { PARAGUAY_DEPARTMENTS } from '../data/paraguayRegions';
+import type { UserAlertPreferences } from '../services/weatherTypes';
+import { DEFAULT_PREFERENCES } from '../services/weatherUtils';
 
 const PREFS_STORAGE_KEY = 'alertapy_user_prefs_v2';
 const LEGACY_PREFS_KEY = 'alertapy_prefs_v1';
+const VALID_DEPT_IDS = new Set(PARAGUAY_DEPARTMENTS.map((d) => d.id));
 
-function sanitizePreferences(raw: Partial<UserAlertPreferences>): UserAlertPreferences {
+function clampFinite(val: unknown, min: number, max: number, fallback: number): number {
+  return typeof val === 'number' && Number.isFinite(val) ? Math.min(max, Math.max(min, val)) : fallback;
+}
+
+export function sanitizePreferences(raw: Partial<UserAlertPreferences>): UserAlertPreferences {
+  const monitoredDepartmentIds = Array.isArray(raw.monitoredDepartmentIds)
+    ? Array.from(
+        new Set(
+          raw.monitoredDepartmentIds.filter(
+            (x): x is string => typeof x === 'string' && VALID_DEPT_IDS.has(x)
+          )
+        )
+      )
+    : DEFAULT_PREFERENCES.monitoredDepartmentIds;
+
   return {
-    monitoredDepartmentIds: Array.isArray(raw.monitoredDepartmentIds)
-      ? raw.monitoredDepartmentIds.filter((x): x is string => typeof x === 'string')
-      : DEFAULT_PREFERENCES.monitoredDepartmentIds,
-    windGustThresholdKmh:
-      typeof raw.windGustThresholdKmh === 'number'
-        ? Math.min(120, Math.max(35, raw.windGustThresholdKmh))
-        : DEFAULT_PREFERENCES.windGustThresholdKmh,
-    rainThresholdMmh:
-      typeof raw.rainThresholdMmh === 'number'
-        ? Math.min(60, Math.max(5, raw.rainThresholdMmh))
-        : DEFAULT_PREFERENCES.rainThresholdMmh,
-    heatThresholdC:
-      typeof raw.heatThresholdC === 'number'
-        ? Math.min(48, Math.max(32, raw.heatThresholdC))
-        : DEFAULT_PREFERENCES.heatThresholdC,
-    uvThreshold:
-      typeof raw.uvThreshold === 'number'
-        ? Math.min(13, Math.max(5, raw.uvThreshold))
-        : DEFAULT_PREFERENCES.uvThreshold,
-    aqiThreshold:
-      typeof raw.aqiThreshold === 'number'
-        ? Math.min(250, Math.max(60, raw.aqiThreshold))
-        : DEFAULT_PREFERENCES.aqiThreshold,
+    monitoredDepartmentIds,
+    windGustThresholdKmh: clampFinite(
+      raw.windGustThresholdKmh,
+      35,
+      120,
+      DEFAULT_PREFERENCES.windGustThresholdKmh
+    ),
+    rainThresholdMmh: clampFinite(raw.rainThresholdMmh, 5, 60, DEFAULT_PREFERENCES.rainThresholdMmh),
+    heatThresholdC: clampFinite(raw.heatThresholdC, 32, 48, DEFAULT_PREFERENCES.heatThresholdC),
+    uvThreshold: clampFinite(raw.uvThreshold, 5, 13, DEFAULT_PREFERENCES.uvThreshold),
+    aqiThreshold: clampFinite(raw.aqiThreshold, 60, 250, DEFAULT_PREFERENCES.aqiThreshold),
     alertElectrocution:
-      typeof raw.alertElectrocution === 'boolean' ? raw.alertElectrocution : DEFAULT_PREFERENCES.alertElectrocution,
+      typeof raw.alertElectrocution === 'boolean'
+        ? raw.alertElectrocution
+        : DEFAULT_PREFERENCES.alertElectrocution,
     alertTornado:
       typeof raw.alertTornado === 'boolean' ? raw.alertTornado : DEFAULT_PREFERENCES.alertTornado,
+    alertWind:
+      typeof raw.alertWind === 'boolean' ? raw.alertWind : DEFAULT_PREFERENCES.alertWind,
     alertFlood:
       typeof raw.alertFlood === 'boolean' ? raw.alertFlood : DEFAULT_PREFERENCES.alertFlood,
     alertHeat:
       typeof raw.alertHeat === 'boolean' ? raw.alertHeat : DEFAULT_PREFERENCES.alertHeat,
-    alertUv:
-      typeof raw.alertUv === 'boolean' ? raw.alertUv : DEFAULT_PREFERENCES.alertUv,
+    alertUv: typeof raw.alertUv === 'boolean' ? raw.alertUv : DEFAULT_PREFERENCES.alertUv,
     alertAirQuality:
-      typeof raw.alertAirQuality === 'boolean' ? raw.alertAirQuality : DEFAULT_PREFERENCES.alertAirQuality,
+      typeof raw.alertAirQuality === 'boolean'
+        ? raw.alertAirQuality
+        : DEFAULT_PREFERENCES.alertAirQuality,
     sirenEnabled:
       typeof raw.sirenEnabled === 'boolean' ? raw.sirenEnabled : DEFAULT_PREFERENCES.sirenEnabled,
     sirenTone:
@@ -49,14 +59,13 @@ function sanitizePreferences(raw: Partial<UserAlertPreferences>): UserAlertPrefe
       raw.sirenTone === 'pulso_electrico'
         ? raw.sirenTone
         : DEFAULT_PREFERENCES.sirenTone,
-    sirenVolume:
-      typeof raw.sirenVolume === 'number'
-        ? Math.min(1, Math.max(0.1, raw.sirenVolume))
-        : DEFAULT_PREFERENCES.sirenVolume,
+    sirenVolume: clampFinite(raw.sirenVolume, 0.1, 1, DEFAULT_PREFERENCES.sirenVolume),
     pushEnabled:
       typeof raw.pushEnabled === 'boolean' ? raw.pushEnabled : DEFAULT_PREFERENCES.pushEnabled,
     autoSirenOnExtreme:
-      typeof raw.autoSirenOnExtreme === 'boolean' ? raw.autoSirenOnExtreme : DEFAULT_PREFERENCES.autoSirenOnExtreme,
+      typeof raw.autoSirenOnExtreme === 'boolean'
+        ? raw.autoSirenOnExtreme
+        : DEFAULT_PREFERENCES.autoSirenOnExtreme,
   };
 }
 

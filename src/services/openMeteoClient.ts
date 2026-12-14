@@ -6,6 +6,8 @@ import type {
 } from './weatherTypes';
 import { evaluateDepartmentHazards } from './hazardEvaluator';
 import { parseOpenMeteoItem } from './openMeteoParser';
+import { validateOpenMeteoResponse } from './openMeteoValidator';
+import { readAirQualityCache, writeAirQualityCache } from './weatherCacheDb';
 import { decodeWmoWeather } from './weatherUtils';
 
 const OPEN_METEO_PARAMS =
@@ -16,8 +18,6 @@ const OPEN_METEO_PARAMS =
 
 const OPEN_METEO_AQ_PARAMS = `&current=us_aqi,pm2_5,pm10&timezone=America%2FAsuncion`;
 const COOLDOWN_STORAGE_KEY = 'alertapy_om_cooldown_until';
-const AQ_CACHE_STORAGE_KEY = 'alertapy_aq_cache_v1';
-const AQ_CACHE_TTL_MS = 30 * 60 * 1000;
 const DEFAULT_429_COOLDOWN_MS = 60 * 1000;
 
 export class HttpStatusError extends Error {
@@ -78,36 +78,6 @@ function setOpenMeteoCooldown(ms: number): void {
   }
 }
 
-function loadCachedAirQuality(): Record<string, unknown>[] | null {
-  try {
-    const raw = localStorage.getItem(AQ_CACHE_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (
-      parsed &&
-      typeof parsed.timestamp === 'number' &&
-      Date.now() - parsed.timestamp < AQ_CACHE_TTL_MS &&
-      Array.isArray(parsed.list)
-    ) {
-      return parsed.list;
-    }
-  } catch {
-    // Ignore invalid AQ cache
-  }
-  return null;
-}
-
-function saveCachedAirQuality(list: Record<string, unknown>[]): void {
-  try {
-    localStorage.setItem(
-      AQ_CACHE_STORAGE_KEY,
-      JSON.stringify({ timestamp: Date.now(), list })
-    );
-  } catch {
-    // Ignore quota errors
-  }
-}
-
 export async function fetchWithExponentialRetry<T>(
   fn: () => Promise<T>,
   retries = 3,
@@ -149,7 +119,6 @@ export async function fetchParaguayLiveWeather(prefs: UserAlertPreferences): Pro
     const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}${OPEN_METEO_PARAMS}`;
     const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lons}${OPEN_METEO_AQ_PARAMS}`;
 
-    // Fetch forecast first so a 429/error doesn't waste an extra air-quality request
     const forecastRes = await fetchWithExponentialRetry(
       async () => {
         const res = await fetch(forecastUrl);
@@ -167,19 +136,19 @@ export async function fetchParaguayLiveWeather(prefs: UserAlertPreferences): Pro
       800
     );
 
-    const data = await forecastRes.json();
-    const list = Array.isArray(data) ? data : [data];
+    const data: unknown = await forecastRes.json();
+    const list = validateOpenMeteoResponse(data, PARAGUAY_DEPARTMENTS.length);
 
-    let aqList = loadCachedAirQuality() ?? [];
+    let aqList = (await readAirQualityCache()) ?? [];
     if (aqList.length === 0) {
       try {
         const aqRes = await fetch(aqUrl);
         if (aqRes.ok) {
           const aqData = await aqRes.json();
           const parsedAq = Array.isArray(aqData) ? aqData : [aqData];
-          if (parsedAq.length > 0) {
+          if (parsedAq.length === PARAGUAY_DEPARTMENTS.length) {
             aqList = parsedAq;
-            saveCachedAirQuality(parsedAq);
+            await writeAirQualityCache(parsedAq);
           }
         }
       } catch {
@@ -188,7 +157,7 @@ export async function fetchParaguayLiveWeather(prefs: UserAlertPreferences): Pro
     }
 
     return PARAGUAY_DEPARTMENTS.map((dept, index) => {
-      const item = list[index] ?? list[0];
+      const item = list[index];
       const aqItem = aqList[index];
       return parseOpenMeteoItem(item, aqItem, dept, prefs, false);
     });
@@ -243,7 +212,8 @@ export async function fetchCustomPointWeather(
     800
   );
 
-  const item = await forecastRes.json();
+  const rawItem: unknown = await forecastRes.json();
+  const [item] = validateOpenMeteoResponse(rawItem, 1);
   let aqItem: Record<string, unknown> | undefined;
   try {
     const aqRes = await fetch(aqUrl);
