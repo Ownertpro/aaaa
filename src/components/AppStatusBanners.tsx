@@ -1,0 +1,159 @@
+import React from 'react';
+import { AlertTriangle, Bell, ShieldAlert, Volume2, VolumeX, WifiOff } from 'lucide-react';
+import type { DepartmentWeather, SimulationScenario } from '../services/weatherService';
+
+interface AppStatusBannersProps {
+  staleWarning: string | null;
+  isOnline: boolean;
+  sirenBlocked: boolean;
+  onUnlockAudio: () => void;
+  extremeMonitoredDepts: DepartmentWeather[];
+  sirenPlaying: boolean;
+  simulation: SimulationScenario | null;
+  onOpenProtocols: () => void;
+  onStopSiren: () => void;
+  onToggleSiren: () => void;
+  toastNotice: { title: string; body: string } | null;
+  onCloseToast: () => void;
+  errorMsg: string | null;
+  onRetry: () => void;
+}
+
+export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
+  staleWarning,
+  isOnline,
+  sirenBlocked,
+  onUnlockAudio,
+  extremeMonitoredDepts,
+  sirenPlaying,
+  simulation,
+  onOpenProtocols,
+  onStopSiren,
+  onToggleSiren,
+  toastNotice,
+  onCloseToast,
+  errorMsg,
+  onRetry,
+}) => (
+  <>
+    {staleWarning && (
+      <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/50 bg-amber-950/40 px-4 py-2.5 text-xs text-amber-200 shadow-md">
+        <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
+        <span>{staleWarning}</span>
+      </div>
+    )}
+
+    {!isOnline && (
+      <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-950/30 px-4 py-2.5 text-xs text-amber-200">
+        <WifiOff className="h-4 w-4 text-amber-400 shrink-0" />
+        <span>Sin conexión a internet. Mostrando datos guardados en caché local.</span>
+      </div>
+    )}
+
+    {sirenBlocked && (
+      <div
+        role="status"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/50 bg-amber-950/35 px-4 py-2.5 text-xs text-amber-100"
+      >
+        <div className="flex items-center gap-2.5">
+          <VolumeX className="h-4 w-4 text-amber-400 shrink-0" />
+          <span>
+            El navegador bloqueó el audio automático de la sirena. Hacé clic para habilitar el sonido.
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onUnlockAudio}
+          className="min-h-[36px] rounded-lg bg-amber-500/20 border border-amber-400/50 px-3 py-1 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 cursor-pointer"
+        >
+          Habilitar Audio
+        </button>
+      </div>
+    )}
+
+    {(extremeMonitoredDepts.length > 0 || sirenPlaying) && (
+      <div
+        role="alert"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-rose-500/50 bg-rose-950/35 px-4 py-3.5"
+      >
+        <div className="flex items-start gap-3">
+          <ShieldAlert className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            <div className="text-sm font-bold text-rose-100">
+              {simulation ? '[SIMULACRO] ' : ''}
+              {extremeMonitoredDepts.length > 0
+                ? `Alerta Activa en ${extremeMonitoredDepts.map((d) => d.department.name).join(', ')}`
+                : 'Sirena de Emergencia Activa'}
+            </div>
+            <p className="text-xs text-rose-200/90 leading-relaxed">
+              {extremeMonitoredDepts[0]?.hazards[0]?.summary ??
+                'Verifique riesgos de electrocución por cables caídos, ráfagas severas y raudales antes de desplazarse.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenProtocols}
+            className="min-h-[40px] rounded-lg border border-rose-400/40 bg-rose-500/15 px-3 py-1.5 text-xs font-medium text-rose-100 hover:bg-rose-500/25 transition-colors whitespace-nowrap cursor-pointer"
+          >
+            Ver Protocolos
+          </button>
+          {sirenPlaying ? (
+            <button
+              type="button"
+              onClick={onStopSiren}
+              className="min-h-[40px] flex items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <VolumeX className="h-3.5 w-3.5" />
+              Silenciar Sirena
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onToggleSiren}
+              className="min-h-[40px] flex items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Volume2 className="h-3.5 w-3.5" />
+              Activar Sirena
+            </button>
+          )}
+        </div>
+      </div>
+    )}
+
+    {toastNotice && (
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-cyan-500/40 bg-[#0B1524] px-4 py-2.5 text-xs">
+        <div className="flex items-center gap-2.5">
+          <Bell className="h-4 w-4 text-cyan-400 shrink-0" />
+          <div>
+            <span className="font-semibold text-slate-100">{toastNotice.title}</span>
+            <span className="mx-2 text-slate-600">·</span>
+            <span className="text-slate-300">{toastNotice.body}</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onCloseToast}
+          className="min-h-[36px] px-2 text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer"
+        >
+          Cerrar
+        </button>
+      </div>
+    )}
+
+    {errorMsg && (
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/40 bg-rose-950/25 p-4 text-sm text-rose-200">
+        <span>{errorMsg}</span>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="min-h-[40px] rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 cursor-pointer"
+        >
+          Reintentar
+        </button>
+      </div>
+    )}
+  </>
+);

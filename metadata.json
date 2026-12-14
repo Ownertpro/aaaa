@@ -1,0 +1,5 @@
+{
+  "name": "AlertaPy",
+  "description": "Avisos meteorológicos en pantalla, radar en vivo y sirena de emergencia para Paraguay: tormentas, raudales y riesgo estimado de tornado y electrocución.",
+  "requestFramePermissions": ["geolocation"]
+}
