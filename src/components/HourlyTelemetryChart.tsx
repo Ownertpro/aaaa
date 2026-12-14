@@ -59,7 +59,7 @@ export const HourlyTelemetryChart: React.FC<HourlyTelemetryChartProps> = ({
   const activePoint = hoverIdx !== null ? hourly[hoverIdx] : hourly[selectedHourOffset] ?? hourly[0];
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-[#0B111C] p-4 sm:p-5 space-y-4">
+    <div className="rounded-xl border border-slate-800 bg-[#0B111C] p-3.5 sm:p-5 space-y-4 min-w-0 overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-slate-100">
@@ -86,7 +86,7 @@ export const HourlyTelemetryChart: React.FC<HourlyTelemetryChartProps> = ({
       </div>
 
       {/* Interactive SVG Curve */}
-      <div className="relative w-full overflow-x-auto">
+      <div className="relative w-full min-w-0 overflow-x-auto">
         <svg
           role="img"
           aria-labelledby="hourly-chart-title hourly-chart-desc"
@@ -275,7 +275,7 @@ export const HourlyTelemetryChart: React.FC<HourlyTelemetryChartProps> = ({
       </table>
 
       {/* Clickable 12-Hour Future Forecast Strip */}
-      <div className="flex items-stretch gap-2 overflow-x-auto pb-1">
+      <div className="flex items-stretch gap-2 overflow-x-auto max-w-full min-w-0 pb-1">
         {hourly.slice(0, 13).map((pt, idx) => {
           const active = selectedHourOffset === idx;
           const wmo = decodeWmoWeather(pt.weatherCode);

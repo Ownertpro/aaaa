@@ -46,10 +46,10 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
   onOpenAlarmDispatch,
 }) => {
   return (
-    <aside className="lg:col-span-4 space-y-5">
-      <section className="rounded-xl border border-slate-800 bg-[#0B111C] p-5 space-y-4">
+    <aside className="lg:col-span-4 min-w-0 space-y-5">
+      <section className="rounded-xl border border-slate-800 bg-[#0B111C] p-4 sm:p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
               <span>
                 {selectedDept.department.region} · {selectedDept.department.capital}
@@ -105,8 +105,8 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
           Probar Alarma para {selectedDept.department.name}
         </button>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border border-slate-800 bg-[#070B12] p-3">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070B12] p-3">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Calor / Sens. Térmica</span>
               <Thermometer
@@ -128,18 +128,18 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070B12] p-3">
+          <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070B12] p-3">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Rayos UV y Visibilidad</span>
               <Sun
-                className={`h-3.5 w-3.5 ${
+                className={`h-3.5 w-3.5 shrink-0 ${
                   (selectedDept.uvIndex ?? 0) >= prefs.uvThreshold
                     ? 'text-fuchsia-400'
                     : 'text-amber-300'
                 }`}
               />
             </div>
-            <div className="mt-1 font-mono text-xl font-bold text-slate-100">
+            <div className="mt-1 font-mono text-base sm:text-xl font-bold text-slate-100 break-words">
               {selectedDept.uvIndex !== null ? `UV ${selectedDept.uvIndex.toFixed(1)}` : 'UV Sin datos'}
               <span className="ml-1.5 text-xs font-normal text-slate-400">
                 ({selectedDept.uvRiskLabel})
@@ -150,12 +150,12 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070B12] p-3">
+          <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070B12] p-3">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Viento y Dirección</span>
-              <Wind className="h-3.5 w-3.5 text-amber-400" />
+              <Wind className="h-3.5 w-3.5 text-amber-400 shrink-0" />
             </div>
-            <div className="mt-1 font-mono text-xl font-bold text-slate-100">
+            <div className="mt-1 font-mono text-base sm:text-xl font-bold text-slate-100">
               {selectedDept.windSpeed !== null ? Math.round(selectedDept.windSpeed) : 'S/D'}
               <span className="ml-1 text-xs font-normal text-slate-400">
                 km/h → {windFlowToCompass(selectedDept.windDirection)}
@@ -166,11 +166,11 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070B12] p-3">
+          <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070B12] p-3">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Riesgo estimado electrocución</span>
               <Zap
-                className={`h-3.5 w-3.5 ${
+                className={`h-3.5 w-3.5 shrink-0 ${
                   (selectedDept.electrocutionRiskScore ?? 0) >= 50
                     ? 'text-rose-400'
                     : 'text-emerald-400'
@@ -178,7 +178,7 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
               />
             </div>
             <div
-              className={`mt-1 font-display text-xl font-bold ${
+              className={`mt-1 font-display text-base sm:text-xl font-bold ${
                 (selectedDept.electrocutionRiskScore ?? 0) >= 75
                   ? 'text-rose-400'
                   : (selectedDept.electrocutionRiskScore ?? 0) >= 50
@@ -195,12 +195,12 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070B12] p-3">
+          <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070B12] p-3">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Lluvia / Raudales</span>
-              <CloudRain className="h-3.5 w-3.5 text-cyan-400" />
+              <CloudRain className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
             </div>
-            <div className="mt-1 font-mono text-xl font-bold text-slate-100">
+            <div className="mt-1 font-mono text-base sm:text-xl font-bold text-slate-100">
               {selectedDept.precipitation !== null ? `${selectedDept.precipitation.toFixed(1)}` : 'Sin datos'}
               <span className="ml-1 text-xs font-normal text-slate-400">mm/h</span>
             </div>
@@ -209,18 +209,18 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070B12] p-3">
+          <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070B12] p-3">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Calidad Aire / Humo</span>
               <CloudFog
-                className={`h-3.5 w-3.5 ${
+                className={`h-3.5 w-3.5 shrink-0 ${
                   (selectedDept.usAqi ?? 0) >= prefs.aqiThreshold
                     ? 'text-orange-400'
                     : 'text-emerald-400'
                 }`}
               />
             </div>
-            <div className="mt-1 font-mono text-xl font-bold text-slate-100">
+            <div className="mt-1 font-mono text-base sm:text-xl font-bold text-slate-100 break-words">
               {selectedDept.airQualityAvailable && selectedDept.usAqi !== null
                 ? `AQI ${Math.round(selectedDept.usAqi)}`
                 : 'No disponible'}
@@ -235,7 +235,7 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070B12] p-3">
+          <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070B12] p-3">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Presión / Tend. 3h</span>
               <Gauge className="h-3.5 w-3.5 text-sky-400" />
@@ -252,7 +252,7 @@ export const DepartmentInspectorPanel: React.FC<DepartmentInspectorPanelProps> =
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#070B12] p-3">
+          <div className="min-w-0 rounded-lg border border-slate-800 bg-[#070B12] p-3">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Riesgo estimado ciclón / tornado</span>
               <Tornado className="h-3.5 w-3.5 text-orange-400" />

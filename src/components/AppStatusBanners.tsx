@@ -88,9 +88,9 @@ export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
         aria-atomic="true"
         className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-rose-500/50 bg-rose-950/35 px-4 py-3.5"
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3 min-w-0 flex-1 basis-[220px]">
           <ShieldAlert className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 min-w-0">
             <div className="text-sm font-bold text-rose-100">
               {simulation ? '[SIMULACRO] ' : ''}
               {extremeMonitoredDepts.length > 0
@@ -140,11 +140,11 @@ export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
         role={toastNotice.severity === 'extremo' ? 'alert' : 'status'}
         aria-live={toastNotice.severity === 'extremo' ? 'assertive' : 'polite'}
         aria-atomic="true"
-        className="flex items-center justify-between gap-4 rounded-xl border border-cyan-500/40 bg-[#0B1524] px-4 py-2.5 text-xs"
+        className="flex items-center justify-between gap-3 rounded-xl border border-cyan-500/40 bg-[#0B1524] px-4 py-2.5 text-xs"
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <Bell className="h-4 w-4 text-cyan-400 shrink-0" aria-hidden="true" />
-          <div>
+          <div className="min-w-0 break-words">
             <span className="font-semibold text-slate-100">{toastNotice.title}</span>
             <span className="mx-2 text-slate-600" aria-hidden="true">·</span>
             <span className="text-slate-300">{toastNotice.body}</span>
@@ -154,7 +154,7 @@ export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
           type="button"
           onClick={onCloseToast}
           aria-label="Cerrar aviso en pantalla"
-          className="min-h-[36px] px-2 text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer"
+          className="min-h-[36px] px-2 text-slate-400 hover:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
         >
           Cerrar
         </button>
@@ -165,13 +165,13 @@ export const AppStatusBanners: React.FC<AppStatusBannersProps> = ({
       <div
         role="alert"
         aria-live="assertive"
-        className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/40 bg-rose-950/25 p-4 text-sm text-rose-200"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/40 bg-rose-950/25 p-4 text-sm text-rose-200"
       >
-        <span>{errorMsg}</span>
+        <span className="min-w-0 flex-1 break-words">{errorMsg}</span>
         <button
           type="button"
           onClick={onRetry}
-          className="min-h-[40px] rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 cursor-pointer"
+          className="min-h-[40px] rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 shrink-0 cursor-pointer"
         >
           Reintentar
         </button>

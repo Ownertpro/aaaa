@@ -16,7 +16,7 @@ export const DailyForecastGrid: React.FC<DailyForecastGridProps> = ({ daily, win
       <h4 className="text-xs font-semibold text-slate-300">
         Pronóstico Extendido a 7 Días (Open-Meteo)
       </h4>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-2.5">
         {daily.map((day) => {
           const wmo = decodeWmoWeather(day.weatherCode);
           const isExtrem = day.severity === 'extremo';
@@ -54,7 +54,7 @@ export const DailyForecastGrid: React.FC<DailyForecastGridProps> = ({ daily, win
           return (
             <div
               key={day.date}
-              className={`rounded-xl border p-3 flex flex-col justify-between transition-colors ${cardBorder}`}
+              className={`min-w-0 rounded-xl border p-3 flex flex-col justify-between transition-colors ${cardBorder}`}
             >
               <div>
                 <div className="flex items-center justify-between gap-1">

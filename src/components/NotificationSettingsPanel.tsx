@@ -61,7 +61,7 @@ export const NotificationSettingsPanel: React.FC<NotificationSettingsPanelProps>
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Left 7 cols: PWA Install + Thresholds & Preferences */}
-      <div className="lg:col-span-7 space-y-6">
+      <div className="lg:col-span-7 min-w-0 space-y-6">
         {!isPWAInstalled && (
           <section className="rounded-xl border border-cyan-500/40 bg-[#0B1524] p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -148,9 +148,9 @@ export const NotificationSettingsPanel: React.FC<NotificationSettingsPanelProps>
             <button
               type="button"
               onClick={onOpenAlarmDispatch}
-              className="min-h-[44px] flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 transition-colors shadow-lg shadow-rose-900/30 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[44px] flex items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 transition-colors shadow-lg shadow-rose-900/30 whitespace-normal sm:whitespace-nowrap max-w-full cursor-pointer"
             >
-              <Send className="h-4 w-4" />
+              <Send className="h-4 w-4 shrink-0" />
               Probar Alarma en este Dispositivo
             </button>
           </div>
@@ -236,7 +236,7 @@ export const NotificationSettingsPanel: React.FC<NotificationSettingsPanelProps>
       </div>
 
       {/* Right 5 cols: Siren & History */}
-      <div className="lg:col-span-5">
+      <div className="lg:col-span-5 min-w-0">
         <SirenAndAlertsHistoryPanel
           prefs={prefs}
           onUpdatePrefs={onUpdatePrefs}

@@ -23,8 +23,8 @@ export const SirenAndAlertsHistoryPanel: React.FC<SirenAndAlertsHistoryPanelProp
   return (
     <div className="space-y-6">
       <section className="rounded-xl border border-slate-800 bg-[#0B111C] p-5 sm:p-6 space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-[200px]">
             <h3 className="text-base font-semibold text-slate-100">
               Alerta Sonora Tipo Sirena
             </h3>
@@ -161,11 +161,11 @@ export const SirenAndAlertsHistoryPanel: React.FC<SirenAndAlertsHistoryPanelProp
                 key={item.id}
                 className="rounded-lg border border-slate-800 bg-[#070B12] p-3 text-xs space-y-1"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-slate-100">{item.title}</span>
-                  <span className="font-mono text-[11px] text-slate-500">{item.timestamp}</span>
+                <div className="flex items-start justify-between gap-2 min-w-0">
+                  <span className="font-semibold text-slate-100 min-w-0 break-words">{item.title}</span>
+                  <span className="font-mono text-[11px] text-slate-500 shrink-0">{item.timestamp}</span>
                 </div>
-                <p className="text-slate-300 leading-relaxed">{item.body}</p>
+                <p className="text-slate-300 leading-relaxed break-words">{item.body}</p>
                 <div className="text-[11px] text-slate-500">
                   {item.pushDispatched ? 'Aviso enviado' : 'Aviso en pantalla'}
                   {item.sirenTriggered ? ' · Sirena activada' : ''}

@@ -49,8 +49,8 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
   onCenterParaguay,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#0F172A]/85 px-3 py-2.5">
-      <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#0F172A]/85 px-3 py-2.5 min-w-0">
+      <div className="flex items-center gap-1.5 overflow-x-auto w-full xl:w-auto max-w-full min-w-0 pb-0.5 sm:pb-0">
         <div className="flex items-center gap-0.5 rounded-lg border border-slate-700 bg-[#070B12] p-0.5 shrink-0">
           <button
             type="button"
@@ -149,7 +149,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
         {departments.length > 0 && (
           <select
             aria-label="Ir rápido a departamento o ciudad"
@@ -157,7 +157,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
             onChange={(e) => {
               if (e.target.value) onJumpToDept(e.target.value);
             }}
-            className="min-h-[36px] max-w-[148px] rounded-lg border border-slate-700 bg-[#070B12] px-2 py-1 text-xs text-slate-200 hover:border-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer"
+            className="min-h-[36px] max-w-[148px] min-w-0 rounded-lg border border-slate-700 bg-[#070B12] px-2 py-1 text-xs text-slate-200 hover:border-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer"
           >
             {customPoint && <option value="">Punto GPS</option>}
             {departments.map((d) => (
@@ -189,7 +189,7 @@ export const RadarToolbar: React.FC<RadarToolbarProps> = ({
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
       </div>
-      <p className="w-full text-right text-[10px] text-slate-400 leading-tight">
+      <p className="w-full text-left sm:text-right text-[10px] text-slate-400 leading-tight">
         Privacidad GPS: al usar «Mi Ubicación», tus coordenadas (lat/lon) se envían a Open-Meteo para consultar el clima local.
       </p>
     </div>

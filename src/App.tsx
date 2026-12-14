@@ -177,7 +177,7 @@ export function App() {
   );
 
   return (
-    <div className="min-h-screen bg-[#070B12] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#070B12] text-slate-100 flex flex-col overflow-x-clip">
       <AppHeader
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -191,7 +191,7 @@ export function App() {
         onToggleSiren={handleToggleSiren}
       />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 pt-4 pb-24 md:py-5 space-y-5">
+      <main className="mx-auto w-full max-w-[1440px] min-w-0 flex-1 px-3 sm:px-6 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:py-5 space-y-5">
         <AppStatusBanners
           staleWarning={staleWarning}
           isOnline={isOnline}
@@ -229,18 +229,19 @@ export function App() {
 
         {loading && departments.length === 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-8 h-[480px] rounded-xl border border-slate-800 bg-[#0B111C] animate-pulse motion-reduce:animate-none" />
-            <div className="lg:col-span-4 h-[480px] rounded-xl border border-slate-800 bg-[#0B111C] animate-pulse motion-reduce:animate-none" />
+            <div className="lg:col-span-8 min-w-0 h-[380px] sm:h-[480px] rounded-xl border border-slate-800 bg-[#0B111C] animate-pulse motion-reduce:animate-none" />
+            <div className="lg:col-span-4 min-w-0 h-[380px] sm:h-[480px] rounded-xl border border-slate-800 bg-[#0B111C] animate-pulse motion-reduce:animate-none" />
           </div>
         ) : (
           <div
             role="tabpanel"
             id={`panel-${activeTab}`}
             aria-labelledby={`tab-${activeTab}`}
+            className="min-w-0"
           >
             {activeTab === 'radar' && selectedDept && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div className="lg:col-span-8 space-y-6">
+                <div className="lg:col-span-8 min-w-0 space-y-6">
                   <Suspense fallback={<RadarSkeleton />}>
                     <ParaguayRadarMap
                       departments={departments}
@@ -330,7 +331,7 @@ export function App() {
       <div
         role="tablist"
         aria-label="Navegación móvil"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-4 h-16 border-t border-slate-800 bg-[#070B12]/95 backdrop-blur-md"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 grid grid-cols-4 min-h-16 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] border-t border-slate-800 bg-[#070B12]/95 backdrop-blur-md"
       >
         {([
           { id: 'radar', label: 'Radar', icon: Radar },
@@ -374,11 +375,7 @@ export function App() {
         })}
       </div>
 
-      <InstallGuideModal
-        isOpen={showInstallGuide}
-        isIOS={isIOS}
-        onClose={() => setShowInstallGuide(false)}
-      />
+      <InstallGuideModal isOpen={showInstallGuide} isIOS={isIOS} onClose={() => setShowInstallGuide(false)} />
 
       <AlarmDispatchModal
         isOpen={isAlarmModalOpen}
@@ -389,10 +386,7 @@ export function App() {
         sirenTone={prefs.sirenTone}
       />
 
-      <RiskAuditModal
-        isOpen={isRiskAuditModalOpen}
-        onClose={() => setIsRiskAuditModalOpen(false)}
-      />
+      <RiskAuditModal isOpen={isRiskAuditModalOpen} onClose={() => setIsRiskAuditModalOpen(false)} />
     </div>
   );
 }

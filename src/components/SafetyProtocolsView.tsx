@@ -170,7 +170,7 @@ export const SafetyProtocolsView: React.FC<SafetyProtocolsViewProps> = ({ onOpen
           return (
             <article
               key={p.id}
-              className="rounded-xl border border-slate-800 bg-[#0B111C] p-5 sm:p-6 space-y-4"
+              className="min-w-0 rounded-xl border border-slate-800 bg-[#0B111C] p-5 sm:p-6 space-y-4"
             >
               <div className="flex items-start gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-[#070B12] shrink-0">

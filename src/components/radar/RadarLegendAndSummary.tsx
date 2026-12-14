@@ -117,8 +117,8 @@ export const RadarSummaryFooter: React.FC<RadarSummaryFooterProps> = ({
         </div>
 
         {timelineMode === 'futuro_12h' ? (
-          <div className="flex flex-1 items-center gap-3 max-w-lg min-w-[210px]">
-            <span className="font-mono text-xs font-semibold text-cyan-300 whitespace-nowrap">
+          <div className="flex w-full sm:w-auto sm:flex-1 items-center gap-2.5 sm:gap-3 max-w-lg min-w-0">
+            <span className="font-mono text-xs font-semibold text-cyan-300 whitespace-nowrap shrink-0">
               {forecastHourOffset === 0 ? 'Ahora' : `+${forecastHourOffset}h`} ({futureHourLabel})
             </span>
             <input
@@ -129,12 +129,12 @@ export const RadarSummaryFooter: React.FC<RadarSummaryFooterProps> = ({
               value={forecastHourOffset}
               onChange={(e) => onPauseFutureAndSetHour(Number(e.target.value))}
               aria-label="Pronóstico infrarrojo futuro hasta 12 horas"
-              className="w-full accent-cyan-400 cursor-pointer"
+              className="w-full min-w-0 accent-cyan-400 cursor-pointer"
             />
-            <span className="font-mono text-[11px] text-slate-400 whitespace-nowrap">+12h</span>
+            <span className="font-mono text-[11px] text-slate-400 whitespace-nowrap shrink-0">+12h</span>
           </div>
         ) : !showRadarOverlay ? (
-          <span className="text-xs text-slate-300">
+          <span className="text-xs text-slate-300 min-w-0 break-words">
             Satélite GOES-19{' '}
             {satelliteProduct === 'infrared'
               ? 'Infrarrojo'
@@ -145,8 +145,8 @@ export const RadarSummaryFooter: React.FC<RadarSummaryFooterProps> = ({
             {satTimestampLabel ? ` (${satTimestampLabel})` : ''} · Tocá Futuro +12h para proyectar
           </span>
         ) : radarData && radarData.frames.length > 0 ? (
-          <div className="flex flex-1 items-center gap-3 max-w-md min-w-[180px]">
-            <span className="font-mono text-xs font-semibold text-slate-100 whitespace-nowrap">
+          <div className="flex w-full sm:w-auto sm:flex-1 items-center gap-2.5 sm:gap-3 max-w-md min-w-0">
+            <span className="font-mono text-xs font-semibold text-slate-100 whitespace-nowrap shrink-0">
               {frameTimeLabel} PYST
             </span>
             <input
@@ -156,9 +156,9 @@ export const RadarSummaryFooter: React.FC<RadarSummaryFooterProps> = ({
               value={frameIndex}
               onChange={(e) => onScrubRadarFrame(Number(e.target.value))}
               aria-label="Línea de tiempo del radar"
-              className="w-full accent-emerald-400 cursor-pointer"
+              className="w-full min-w-0 accent-emerald-400 cursor-pointer"
             />
-            <span className="font-mono text-[11px] text-slate-400 whitespace-nowrap">
+            <span className="font-mono text-[11px] text-slate-400 whitespace-nowrap shrink-0">
               {frameIndex + 1}/{radarData.frames.length}
             </span>
           </div>
@@ -197,13 +197,13 @@ export const RadarMapOverlay: React.FC<RadarMapOverlayProps> = ({
 }) => (
   <>
     {forecastHourOffset > 0 && (
-      <div className="pointer-events-none absolute top-3 right-3 z-[400] flex items-center gap-1.5 rounded-lg border border-dashed border-amber-400/80 bg-[#070B12]/92 px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold text-amber-300 backdrop-blur-md shadow-lg">
-        <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse motion-reduce:animate-none" />
-        <span>ESTIMACIÓN INTERPOLADA OPEN-METEO (+{forecastHourOffset}h) · NO ES SATÉLITE GOES</span>
+      <div className="pointer-events-none absolute top-3 left-3 sm:left-auto right-3 z-[400] flex items-center gap-1.5 rounded-lg border border-dashed border-amber-400/80 bg-[#070B12]/92 px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold text-amber-300 backdrop-blur-md shadow-lg max-w-[calc(100%-1.5rem)]">
+        <span className="h-2 w-2 rounded-full bg-amber-400 shrink-0 animate-pulse motion-reduce:animate-none" />
+        <span className="truncate sm:whitespace-normal">ESTIMACIÓN INTERPOLADA OPEN-METEO (+{forecastHourOffset}h) · NO ES SATÉLITE GOES</span>
       </div>
     )}
 
-    <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-col gap-1 rounded-xl border border-slate-700/80 bg-[#070B12]/92 px-3 py-2 text-[11px] backdrop-blur-md max-w-[340px]">
+    <div className="pointer-events-none absolute bottom-3 left-3 right-14 sm:right-auto z-[400] flex flex-col gap-1 rounded-xl border border-slate-700/80 bg-[#070B12]/92 px-3 py-2 text-[11px] backdrop-blur-md max-w-[calc(100%-4.25rem)] sm:max-w-[340px]">
       <div className="text-[10px] font-semibold text-slate-100">
         {forecastHourOffset > 0
           ? `Estimación interpolada de Open-Meteo (+${forecastHourOffset}h, ${futureHourLabel} PYST)`

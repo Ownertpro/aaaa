@@ -6,7 +6,7 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
+  "display_override": ["standalone", "minimal-ui"],
   "theme_color": "#070B12",
   "background_color": "#070B12",
   "categories": ["weather", "utilities", "news"],

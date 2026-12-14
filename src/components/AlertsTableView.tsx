@@ -47,8 +47,8 @@ export const AlertsTableView: React.FC<AlertsTableViewProps> = ({
 
   return (
     <section className="rounded-xl border border-slate-800 bg-[#0B111C] overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 px-5 py-4">
-        <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-slate-800 px-3.5 sm:px-5 py-4 min-w-0">
+        <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[220px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <input
             type="text"
@@ -63,7 +63,7 @@ export const AlertsTableView: React.FC<AlertsTableViewProps> = ({
         <div
           role="tablist"
           aria-label="Filtrar departamentos por severidad"
-          className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#070B12] p-1"
+          className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#070B12] p-1 max-w-full overflow-x-auto"
         >
           {([
             { id: 'all', label: `Todos (${departments.length})` },

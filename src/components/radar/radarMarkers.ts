@@ -55,7 +55,7 @@ export function buildPopupHtml(dw: DepartmentWeather, hourOffset: number): strin
   const elecScore = dw.electrocutionRiskScore ?? 0;
 
   return `
-    <div style="min-width:245px;max-width:290px;font-family:'DM Sans',sans-serif;">
+    <div style="min-width:min(240px,72vw);max-width:280px;font-family:'DM Sans',sans-serif;">
       <div style="font-weight:700;font-size:13px;color:#F8FAFC;margin-bottom:2px;">${escapeHtml(dw.department.name)}</div>
       <div style="font-size:11px;color:#38BDF8;margin-bottom:4px;">${escapeHtml(timeTag)}</div>
       <div style="font-size:11px;color:#CBD5E1;line-height:1.45;margin-bottom:8px;padding:6px 8px;border-radius:6px;background:rgba(15,23,42,0.85);border:1px solid rgba(51,65,85,0.7);">${escapeHtml(dw.departmentDescription)}</div>

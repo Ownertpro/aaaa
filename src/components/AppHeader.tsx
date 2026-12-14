@@ -80,8 +80,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
   return (
     <>
-      <header className="border-b border-slate-800/90 bg-[#070B12]">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 sm:gap-8 px-4 sm:px-6 h-14 sm:h-16">
+      <header className="border-b border-slate-800/90 bg-[#070B12] pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 sm:gap-8 px-3 sm:px-6 h-14 sm:h-16">
           <button
             type="button"
             onClick={() => onSelectTab('radar')}
@@ -208,8 +208,8 @@ export const WorkspaceRibbon: React.FC<WorkspaceRibbonProps> = ({
   loading,
   onRefresh,
 }) => (
-  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
-    <div className="space-y-1">
+  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-4 min-w-0">
+    <div className="space-y-1 min-w-0 flex-1 basis-[260px]">
       <h1 className="font-display text-lg sm:text-2xl font-bold tracking-tight text-slate-50">
         {activeTab === 'radar' && 'Monitoreo Meteorológico y Radar para Paraguay'}
         {activeTab === 'alertas' && 'Estado de Alertas por Departamento'}
@@ -245,7 +245,7 @@ export const WorkspaceRibbon: React.FC<WorkspaceRibbonProps> = ({
       </div>
     </div>
 
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
       {allowSimulation && (
         <select
           aria-label="Modo de monitoreo o simulación"
@@ -254,7 +254,7 @@ export const WorkspaceRibbon: React.FC<WorkspaceRibbonProps> = ({
             const val = e.target.value;
             onTriggerSimulation(val === 'live' ? null : (val as SimulationScenario));
           }}
-          className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+          className={`min-h-[40px] w-full sm:w-auto max-w-full min-w-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
             simulation
               ? 'border-rose-500/60 bg-rose-950/50 text-rose-200'
               : 'border-slate-800 bg-[#0B111C] text-slate-200 hover:border-slate-700'

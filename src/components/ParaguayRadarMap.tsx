@@ -274,7 +274,7 @@ export const ParaguayRadarMap: React.FC<ParaguayRadarMapProps> = ({
   const futureHourLabel = departments[0]?.hourly[forecastHourOffset]?.time ?? `+${forecastHourOffset}h`;
 
   return (
-    <div className="flex flex-col rounded-xl border border-slate-800 bg-[#0B111C] overflow-hidden">
+    <div className="flex flex-col w-full min-w-0 rounded-xl border border-slate-800 bg-[#0B111C] overflow-hidden">
       <RadarToolbar
         satelliteProduct={satelliteProduct}
         onSelectProduct={(prod) => {
@@ -308,7 +308,7 @@ export const ParaguayRadarMap: React.FC<ParaguayRadarMapProps> = ({
       />
 
       <div
-        className={`relative h-[460px] sm:h-[540px] lg:h-[580px] w-full bg-[#06090F] transition-all ${
+        className={`relative h-[380px] sm:h-[520px] lg:h-[580px] w-full bg-[#06090F] transition-all ${
           forecastHourOffset > 0 ? 'ring-2 ring-dashed ring-amber-400/70 border border-amber-500/30' : ''
         }`}
       >
